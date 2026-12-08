@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://larhqwbppmmklrkmmzze.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>استعادة كلمة المرور | Zubaidi Labs</title>
+<link rel="stylesheet" href="style.css">
+<script src="admin-recovery.js" defer></script>
+</head>
+<body><main>
+<header><strong>Zubaidi Labs Admin</strong></header>
+<h1>تعيين كلمة مرور الإدارة</h1>
+<aside>استخدم هذه الصفحة على هاتفك فقط. لا ترسل رابط الاستعادة أو كلمة المرور إلى أي شخص. تتصل الصفحة مباشرة بخادم Supabase الخاص بسعراتي الذكي.</aside>
+<section id="request-panel" hidden>
+<h2>1. طلب رسالة استعادة جديدة</h2>
+<form id="request-form">
+<label for="email">البريد الإلكتروني لحساب المالك</label>
+<input id="email" type="email" dir="ltr" autocomplete="email" required maxlength="254">
+<br><button id="send" type="submit">إرسال رسالة جديدة</button>
+</form>
+</section>
+<section id="link-panel" hidden>
+<h2>2. نسخ رابط الاستعادة</h2>
+<p>في Gmail افتح أحدث رسالة Reset your password، واضغط مطولاً على Reset password ثم اختر نسخ عنوان الرابط. لا تفتح الرابط نفسه.</p>
+<form id="link-form">
+<label for="recovery-link">الصق الرابط هنا فقط</label>
+<input id="recovery-link" type="password" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="4096">
+<button type="submit">متابعة</button>
+</form>
+</section>
+<section id="reset-panel" hidden>
+<h2>3. اختر كلمة مرور جديدة</h2>
+<form id="reset-form">
+<label for="password">كلمة المرور الجديدة (12 حرفاً على الأقل)</label>
+<input id="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+<label for="confirm">تأكيد كلمة المرور</label>
+<input id="confirm" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+<button id="save" type="submit">حفظ كلمة المرور</button>
+</form>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="success" hidden><h2>تم الحفظ</h2><p>افتح تطبيق Zubaidi Labs Admin وسجل الدخول بكلمة المرور الجديدة. المصادقة الثنائية لا تزال مطلوبة.</p></section>
+<noscript>تحتاج الصفحة إلى JavaScript لإتمام الاستعادة.</noscript>
+<footer>Zubaidi Labs · استعادة الحساب</footer>
+</main></body></html>
