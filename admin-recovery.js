@@ -6,10 +6,10 @@ const $ = (id) => document.getElementById(id);
 const message = (s) => { $("status").textContent = s; };
 const fragment = new URLSearchParams(location.hash.slice(1));
 let tokenHash = fragment.get("type") === "recovery" ? fragment.get("token_hash") : null;
-let access = fragment.get("type") === "recovery" ? fragment.get("access_token") : null;
+let access = null;
 history.replaceState(null, "", location.pathname);
 if (tokenHash && !/^[A-Za-z0-9_-]{20,200}$/.test(tokenHash)) tokenHash = null;
-if (access && !/^[A-Za-z0-9_.-]{40,10000}$/.test(access)) access = null;
+
 let busy = false;
 async function call(path, method, body, bearer) {
   const headers = {apikey: key, "Content-Type": "application/json"};
@@ -26,8 +26,27 @@ async function call(path, method, body, bearer) {
 }
 function show() {
   $("request-panel").hidden = Boolean(tokenHash || access);
+  $("link-panel").hidden = Boolean(tokenHash || access);
   $("reset-panel").hidden = !Boolean(tokenHash || access);
 }
+function readRecoveryLink(raw) {
+  try {
+    const u = new URL(raw.trim());
+    if (u.origin !== origin || u.username || u.password || u.pathname !== "/auth/v1/verify") return null;
+    if (u.searchParams.get("type") !== "recovery") return null;
+    const token = u.searchParams.get("token");
+    return token && /^[A-Za-z0-9_-]{20,200}$/.test(token) ? token : null;
+  } catch { return null; }
+}
+$("link-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (busy) return;
+  const raw=$("recovery-link").value;
+  $("recovery-link").value="";
+  tokenHash=readRecoveryLink(raw);
+  if (!tokenHash) {message("الرابط غير صالح لهذا المشروع. انسخ رابط Reset password الأصلي من رسالة Supabase الجديدة، دون فتحه."); return;}
+  access=null;show();message("تم التعرف على رابط الاستعادة. اختر كلمة مرور جديدة ثم احفظها.");
+});
 function lock(on) { busy = on; $("send").disabled=on; $("save").disabled=on; }
 $("request-form").addEventListener("submit", async (event) => {
   event.preventDefault(); if (busy) return;
@@ -35,7 +54,7 @@ $("request-form").addEventListener("submit", async (event) => {
   lock(true); message("جارٍ إرسال الطلب...");
   try {
     await call("recover", "POST", {email});
-    message("إذا كان الحساب مسجلاً ومسموحاً بالإرسال، ستصلك رسالة استعادة جديدة. افتح الرابط الموجود في الرسالة الجديدة فقط.");
+    message("إذا كان الحساب مسجلاً ومسموحاً بالإرسال، ستصلك رسالة استعادة جديدة. انسخ رابط Reset password في الرسالة الجديدة دون فتحه، ثم الصقه في الحقل أدناه.");
   } catch(e) { message(e.status===429 ? "تم تجاوز حد الإرسال مؤقتاً. استخدم أحدث رسالة أو حاول لاحقاً." : "لم يكتمل الإرسال. تحقق من الاتصال أو اطلب رسالة جديدة من لوحة Supabase."); }
   finally { lock(false); }
 });
@@ -56,7 +75,7 @@ $("reset-form").addEventListener("submit", async (event) => {
     try { await call("logout?scope=global","POST",undefined,access); } catch {}
     access=null;tokenHash=null;
     $("password").value="";$("confirm").value="";
-    $("reset-panel").hidden=true;$("request-panel").hidden=true;$("success").hidden=false;
+    $("reset-panel").hidden=true;$("request-panel").hidden=true;$("link-panel").hidden=true;$("success").hidden=false;
     message("تم تحديث كلمة المرور بنجاح. افتح تطبيق الإدارة وسجل الدخول بكلمة المرور الجديدة.");
   } catch(e) {
     if (e.code==="otp_expired" || e.status===401 || e.code==="bad_jwt") {access=null;tokenHash=null;show();message("انتهت صلاحية الرابط أو استُخدم سابقاً. اطلب رسالة جديدة.");}
